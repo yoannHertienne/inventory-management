@@ -27,6 +27,7 @@ Use the Task tool with these specialized subagents for appropriate tasks:
 
 ## Stack
 - **Frontend**: Vue 3 + Composition API + Vite (port 3000)
+- **Node**: Node v26.13.1
 - **Backend**: Python FastAPI (port 8001)
 - **Data**: JSON files in `server/data/` loaded via `server/mock_data.py`
 
@@ -61,6 +62,7 @@ npm install && npm run dev
 3. Update Pydantic models when changing JSON data structure
 4. Inventory filters don't support month (no time dimension)
 5. Revenue goals: $800K/month single, $9.6M YTD all months
+6. Always document non-obvious logic changes with comments
 
 ## File Locations
 - Views: `client/src/views/*.vue`
