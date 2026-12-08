@@ -3,12 +3,34 @@ import threading
 from datetime import datetime, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from typing import List, Optional
-from pydantic import BaseModel, Field
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from typing import List, Literal, Optional
+from datetime import date
+from pydantic import BaseModel, ConfigDict, Field
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
 from mock_data import load_restock_orders, save_restock_orders
 
 app = FastAPI(title="Factory Inventory Management System")
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request, exc: RequestValidationError):
+    """Default 422 handler, made safe for NaN/Infinity inputs.
+
+    FastAPI echoes the offending input in each error. A NaN or Infinity can't
+    be JSON-encoded, so the default handler crashes with a 500; send those
+    values back as strings instead.
+    """
+    def safe(value):
+        if isinstance(value, float) and not math.isfinite(value):
+            return str(value)
+        if isinstance(value, dict):
+            return {k: safe(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [safe(v) for v in value]
+        return value
+    return JSONResponse(status_code=422, content=jsonable_encoder({"detail": safe(exc.errors())}))
 
 # Quarter mapping for date filtering
 QUARTER_MAP = {
@@ -106,6 +128,7 @@ class BacklogItem(BaseModel):
     days_delayed: int
     priority: str
     has_purchase_order: Optional[bool] = False
+    purchase_order_id: Optional[str] = None
 
 class PurchaseOrder(BaseModel):
     id: str
@@ -119,12 +142,28 @@ class PurchaseOrder(BaseModel):
     notes: Optional[str] = None
 
 class CreatePurchaseOrderRequest(BaseModel):
+    # Strip before min_length runs, so whitespace-only text is rejected.
+    model_config = ConfigDict(str_strip_whitespace=True)
     backlog_item_id: str
-    supplier_name: str
-    quantity: int
-    unit_cost: float
-    expected_delivery_date: str
+    supplier_name: str = Field(min_length=1)
+    quantity: int = Field(gt=0)
+    unit_cost: float = Field(ge=0, allow_inf_nan=False)
+    expected_delivery_date: date
     notes: Optional[str] = None
+
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: Literal['low', 'medium', 'high']
+    dueDate: str
+    status: Literal['pending', 'completed']
+
+class CreateTaskRequest(BaseModel):
+    # Strip before min_length runs, so whitespace-only text is rejected.
+    model_config = ConfigDict(str_strip_whitespace=True)
+    title: str = Field(min_length=1)
+    priority: Literal['low', 'medium', 'high'] = 'medium'
+    dueDate: date
 
 class RestockRecommendation(BaseModel):
     sku: str
@@ -226,8 +265,11 @@ def get_backlog():
     for item in backlog_items:
         item_dict = dict(item)
         # Check if this backlog item has a purchase order
-        has_po = any(po["backlog_item_id"] == item["id"] for po in purchase_orders)
-        item_dict["has_purchase_order"] = has_po
+        po = next((po for po in purchase_orders if po["backlog_item_id"] == item["id"]), None)
+        item_dict["has_purchase_order"] = po is not None
+        # The Dashboard shows "View PO" vs "Create PO" based on this id, so it
+        # must be present on reload, not only right after a PO is created.
+        item_dict["purchase_order_id"] = po["id"] if po else None
         result.append(item_dict)
     return result
 
@@ -478,6 +520,88 @@ def _append_restock_order(budget: float, lines: list, total_cost: float) -> dict
     }
     save_restock_orders(existing + [order])
     return order
+
+# Purchase orders (in memory, like the other mock data: lost on restart)
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder, status_code=201)
+def create_purchase_order(request: CreatePurchaseOrderRequest):
+    """Create a purchase order for a backlog item."""
+    if not any(b["id"] == request.backlog_item_id for b in backlog_items):
+        raise HTTPException(status_code=404, detail=f"Backlog item {request.backlog_item_id} not found")
+    # The UI models one PO per backlog item (Create PO turns into View PO).
+    if any(po["backlog_item_id"] == request.backlog_item_id for po in purchase_orders):
+        raise HTTPException(status_code=409, detail=f"Backlog item {request.backlog_item_id} already has a purchase order")
+
+    next_id = max((int(po["id"]) for po in purchase_orders if str(po.get("id", "")).isdigit()), default=0) + 1
+    po = {
+        "id": str(next_id),
+        "backlog_item_id": request.backlog_item_id,
+        "supplier_name": request.supplier_name.strip(),
+        "quantity": request.quantity,
+        "unit_cost": request.unit_cost,
+        "expected_delivery_date": request.expected_delivery_date.isoformat(),
+        "status": "Pending",
+        "created_date": datetime.now().replace(microsecond=0).isoformat(),
+        "notes": request.notes,
+    }
+    purchase_orders.append(po)
+    return po
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get the purchase order for a backlog item."""
+    po = next((po for po in purchase_orders if po["backlog_item_id"] == backlog_item_id), None)
+    if not po:
+        raise HTTPException(status_code=404, detail=f"No purchase order found for backlog item {backlog_item_id}")
+    return po
+
+# Tasks (in memory: lost on restart)
+
+tasks: list = []
+
+# The client merges these with hard-coded mock tasks that use numeric ids 1..n,
+# so API ids get a prefix to never collide with them.
+def _next_task_id() -> str:
+    numbers = [int(t["id"].split("-", 1)[1]) for t in tasks if t["id"].split("-", 1)[1].isdigit()]
+    return f"task-{max(numbers, default=0) + 1}"
+
+def _find_task(task_id: str) -> dict:
+    task = next((t for t in tasks if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
+    return task
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """List tasks, newest first."""
+    return list(reversed(tasks))
+
+@app.post("/api/tasks", response_model=Task, status_code=201)
+def create_task(request: CreateTaskRequest):
+    """Create a pending task."""
+    task = {
+        "id": _next_task_id(),
+        "title": request.title.strip(),
+        "priority": request.priority,
+        "dueDate": request.dueDate.isoformat(),
+        "status": "pending",
+    }
+    tasks.append(task)
+    return task
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle a task between pending and completed."""
+    task = _find_task(task_id)
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete a task."""
+    task = _find_task(task_id)
+    tasks.remove(task)
+    return {"deleted": task_id}
 
 if __name__ == "__main__":
     import uvicorn
