@@ -200,3 +200,32 @@ class TestRestockOrders:
         assert len(listed) == 8
         assert len({o["id"] for o in listed}) == 8
         assert len({o["order_number"] for o in listed}) == 8
+
+
+class TestRestockShortfallAfterOrders:
+    """Submitted orders reduce what is still recommended."""
+
+    def test_submitted_order_reduces_shortfall(self, client):
+        """Test that ordered units are subtracted from the item's shortfall."""
+        before = client.get("/api/restocking/recommendations?budget=1000000").json()
+        wdg = next(i for i in before["items"] if i["sku"] == "WDG-001")
+
+        client.post(
+            "/api/restocking/orders",
+            json={"budget": 1000000, "lines": [{"sku": "WDG-001", "quantity": 40}]},
+        )
+
+        after = client.get("/api/restocking/recommendations?budget=1000000").json()
+        wdg_after = next(i for i in after["items"] if i["sku"] == "WDG-001")
+        assert wdg_after["shortfall"] == wdg["shortfall"] - 40
+        assert abs(after["max_useful_budget"] - (before["max_useful_budget"] - 40 * wdg["unit_cost"])) < 0.01
+
+    def test_fully_ordered_item_no_longer_recommended(self, client):
+        """Test that ordering the whole recommendation leaves nothing to restock."""
+        full = client.get("/api/restocking/recommendations?budget=1000000").json()
+        lines = [{"sku": i["sku"], "quantity": i["quantity"]} for i in full["items"]]
+        client.post("/api/restocking/orders", json={"budget": 1000000, "lines": lines})
+
+        after = client.get("/api/restocking/recommendations?budget=1000000").json()
+        assert after["items"] == []
+        assert after["max_useful_budget"] == 0

@@ -110,6 +110,7 @@ export default {
     budgetHint: '有効な最大予算: {max}',
     recommendations: '推奨品目',
     empty: 'この予算に収まる品目はありません。予算を増やして推奨を表示してください。',
+    allCovered: '予測されている不足分はすべて発注済みの注文でカバーされています。',
     table: {
       select: '選択',
       sku: 'SKU',

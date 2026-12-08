@@ -408,9 +408,20 @@ TREND_PRIORITY = {'increasing': 0, 'stable': 1, 'decreasing': 2}
 
 def restock_candidates() -> list:
     """Forecast items that need restocking, in funding priority order."""
+    # Units already on submitted restock orders will arrive, so they count
+    # against the shortfall; otherwise the same gap would be recommended (and
+    # paid for) again after every order.
+    on_order = {}
+    for order in load_restock_orders():
+        if order.get('status') != 'Submitted':
+            continue
+        for line in order['lines']:
+            on_order[line['sku']] = on_order.get(line['sku'], 0) + line['quantity']
+
     candidates = []
     for f in demand_forecasts:
-        shortfall = max(f['forecasted_demand'] - f['current_demand'], 0)
+        gap = f['forecasted_demand'] - f['current_demand']
+        shortfall = max(gap - on_order.get(f['item_sku'], 0), 0)
         if shortfall > 0:
             candidates.append({**f, 'shortfall': shortfall})
     candidates.sort(key=lambda c: (TREND_PRIORITY.get(c['trend'], len(TREND_PRIORITY)), -c['shortfall']))

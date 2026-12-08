@@ -65,7 +65,9 @@
         </div>
         <div v-if="loadError" class="error">{{ loadError }}</div>
 
-        <div v-if="items.length === 0 && !loadError" class="empty-state">{{ t('restocking.empty') }}</div>
+        <div v-if="items.length === 0 && !loadError" class="empty-state">
+          {{ maxUsefulBudget === 0 ? t('restocking.allCovered') : t('restocking.empty') }}
+        </div>
         <div v-else-if="items.length > 0" class="table-container" :class="{ stale: fetching }">
           <table>
             <thead>
@@ -166,6 +168,10 @@ export default {
         const data = await api.getRestockRecommendations(requestedBudget)
         if (seq !== requestSeq || unmounted) return
         items.value = data.items
+        // Submitted orders shrink the remaining shortfall, so the useful maximum
+        // drops after each order; keep the slider range and value in step with it.
+        maxUsefulBudget.value = data.max_useful_budget
+        if (budget.value > sliderMax.value) budget.value = sliderMax.value
         // A new recommendation set invalidates any manual unticking: reset to all selected
         selectedSkus.value = new Set(data.items.map(i => i.sku))
         loadError.value = null

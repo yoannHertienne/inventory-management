@@ -110,6 +110,7 @@ export default {
     budgetHint: 'Maximum useful budget: {max}',
     recommendations: 'Recommended Items',
     empty: 'No items fit within this budget. Increase the budget to see recommendations.',
+    allCovered: 'All forecast shortfalls are already covered by submitted orders.',
     table: {
       select: 'Select',
       sku: 'SKU',
