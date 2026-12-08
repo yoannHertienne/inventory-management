@@ -56,7 +56,9 @@ Large views (over ~500 lines) are better handled one at a time, each followed by
 
 ### 5. Verify in a browser
 
-Start the app and check every route at about 1440px, 1024px and 390px wide. If Playwright tools are available, use them for screenshots and console messages. Look for: horizontal page scroll, content hidden under the sidebar, a wrong active nav item on direct load, broken drawer at mobile width, console errors. Fix what you find, then walk through `references/checklist.md`.
+Start the app and check every route at about 1440px, 1024px and 390px wide. If Playwright tools are available, use them for screenshots and console messages. Look for: horizontal page scroll, content hidden under the sidebar, a wrong active nav item on direct load, broken drawer at mobile width, console errors. Fix what you find, then run the app's production build (for example `npm run build`; it catches template and import mistakes that a dev server tolerates) and walk through `references/checklist.md`.
+
+If the user kept a top nav (or any other fixed-width element) that makes pages scroll sideways on narrow screens, do not leave it silently. It sits outside what they asked you to change, but they will hit it the first time they open the app on a phone. Say so in the report with the measured overflow and offer the smallest fix (for example letting the nav scroll horizontally or collapse to a menu button).
 
 ### 6. Report
 
