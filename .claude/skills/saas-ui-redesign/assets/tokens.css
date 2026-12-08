@@ -1,0 +1,61 @@
+/*
+ * Design tokens for the SaaS-style redesign.
+ * Paste into the app's global stylesheet (or a new tokens.css imported from main.js).
+ * If the app already has a palette, keep its hues and map them onto these names
+ * instead of replacing them: the goal is one source of truth, not a new brand.
+ */
+:root {
+  /* Color: neutral slate scale + one accent */
+  --color-bg: #f8fafc;            /* page background */
+  --color-surface: #ffffff;       /* cards, tables, modals */
+  --color-surface-muted: #f1f5f9; /* hover rows, inputs, chips */
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-accent: #2563eb;
+  --color-accent-soft: #eff6ff;   /* active nav item background */
+
+  /* Status */
+  --color-success: #16a34a;
+  --color-info: #2563eb;
+  --color-warning: #ca8a04;
+  --color-danger: #dc2626;
+
+  /* Sidebar (dark rail on a light page reads as "app chrome") */
+  --sidebar-bg: #0f172a;
+  --sidebar-text: #cbd5e1;
+  --sidebar-text-active: #ffffff;
+  --sidebar-item-hover: #1e293b;
+  --sidebar-item-active: #1e293b;
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 72px;
+
+  /* Spacing: 4px base. Use only these; no ad-hoc 13px / 22px values. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Shape and depth */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* Type */
+  --font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 20px;
+  --text-xl: 24px;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --transition: 150ms ease;
+  --mobile-bar-height: var(--space-7); /* slim top bar that holds the drawer button */
+}

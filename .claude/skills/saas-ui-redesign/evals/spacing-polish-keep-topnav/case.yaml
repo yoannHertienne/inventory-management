@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: spacing-polish-keep-topnav
+expected_outcome: |
+  The top nav is kept. Spacing, card styling and page padding are normalized through shared tokens across views. No sidebar is introduced and no behavior changes.

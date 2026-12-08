@@ -1,0 +1,30 @@
+/*
+ * Optional shared building blocks that use the tokens from tokens.css.
+ * MERGE BY HAND into the app's global stylesheet. Most apps already define
+ * `body` and `.card`; keep the app's version of any rule that exists and add
+ * only what is missing, otherwise the cascade quietly changes existing pages.
+ */
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.page { padding: var(--space-5) var(--space-6); max-width: 1400px; margin: 0 auto; }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+.page-title { font-size: var(--text-xl); font-weight: var(--weight-semibold); margin: 0; }
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  min-width: 0; /* lets cards inside grids shrink instead of overflowing */
+}
+
+@media (max-width: 767px) {
+  .page { padding: var(--space-4); }
+}
