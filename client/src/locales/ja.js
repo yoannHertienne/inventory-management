@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -101,11 +102,52 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を選択し、不足が見込まれる品目の補充注文を行います',
+    budget: '予算',
+    budgetHint: '有効な最大予算: {max}',
+    recommendations: '推奨品目',
+    empty: 'この予算に収まる品目はありません。予算を増やして推奨を表示してください。',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      item: '品目',
+      trend: 'トレンド',
+      shortfall: '不足数',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム(日)'
+    },
+    selectedTotal: '選択合計',
+    budgetRemaining: '残り予算',
+    longestLeadTime: '最長リードタイム',
+    days: '{count}日',
+    placeOrder: '注文する',
+    placing: '送信中...',
+    orderPlaced: '注文 {number} を受け付けました。納品予定日: {date}',
+    viewOrders: '注文を表示',
+    orderFailed: '注文の送信に失敗しました',
+    loadFailed: '推奨の読み込みに失敗しました',
+    status: {
+      submitted: '送信済み'
+    }
+  },
+
   // Orders
   orders: {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '送信済み注文',
+    noSubmittedOrders: '送信済みの補充注文はまだありません。',
+    submittedLoadFailed: '送信済み注文の読み込みに失敗しました',
+    submittedTable: {
+      submittedDate: '送信日',
+      leadTime: 'リードタイム(日)'
+    },
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
