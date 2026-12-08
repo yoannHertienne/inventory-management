@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -47,7 +48,7 @@ export default {
       noShortages: '在庫不足なし - すべての注文を履行できます！',
       noData: '選択したフィルターのデータがありません',
       orderId: '注文ID',
-      sku: 'SKU',
+    sku: 'SKU',
       itemName: '品目名',
       quantityNeeded: '必要数量',
       quantityAvailable: '在庫数量',
@@ -101,11 +102,53 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を選択し、不足が見込まれる品目の補充注文を行います',
+    budget: '予算',
+    budgetHint: '有効な最大予算: {max}',
+    recommendations: '推奨品目',
+    empty: 'この予算に収まる品目はありません。予算を増やして推奨を表示してください。',
+    allCovered: '予測されている不足分はすべて発注済みの注文でカバーされています。',
+    table: {
+      select: '選択',
+      sku: 'SKU',
+      item: '品目',
+      trend: 'トレンド',
+      shortfall: '不足数',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム(日)'
+    },
+    selectedTotal: '選択合計',
+    budgetRemaining: '残り予算',
+    longestLeadTime: '最長リードタイム',
+    days: '{count}日',
+    placeOrder: '注文する',
+    placing: '送信中...',
+    orderPlaced: '注文 {number} を受け付けました。納品予定日: {date}',
+    viewOrders: '注文を表示',
+    orderFailed: '注文の送信に失敗しました',
+    loadFailed: '推奨の読み込みに失敗しました',
+    status: {
+      submitted: '送信済み'
+    }
+  },
+
   // Orders
   orders: {
     title: '注文',
     description: '顧客注文の表示と管理',
     allOrders: 'すべての注文',
+    submittedOrders: '送信済み注文',
+    noSubmittedOrders: '送信済みの補充注文はまだありません。',
+    submittedLoadFailed: '送信済み注文の読み込みに失敗しました',
+    submittedTable: {
+      submittedDate: '送信日',
+      leadTime: 'リードタイム(日)'
+    },
     totalOrders: '総注文数',
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
@@ -309,6 +352,47 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // 発注書
+  purchaseOrder: {
+    createPO: '発注書を作成',
+    viewPO: '発注書を表示',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    product: '商品',
+    notesShort: '備考',
+    unitCostShort: '単価',
+    sku: 'SKU',
+    orderId: '注文ID',
+    shortfall: '不足数',
+    priority: '優先度',
+    units: '個',
+    supplierName: '仕入先名',
+    supplierPlaceholder: '仕入先名を入力',
+    quantity: '数量',
+    unitCost: '単価 (USD)',
+    expectedDelivery: '納品予定日',
+    notes: '備考（任意）',
+    total: '合計',
+    totalUsdNote: '単価は米ドル(USD)で保存されます',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    supplierRequired: '仕入先名は必須です',
+    quantityInvalid: '数量は1以上の整数を入力してください',
+    unitCostInvalid: '単価は0以上で入力してください',
+    dateInvalid: '過去ではない有効な納品日を選択してください',
+    genericError: '発注書を作成できませんでした。入力内容を確認してもう一度お試しください。',
+    loadError: '発注書の読み込みに失敗しました',
+    notFound: 'この商品の発注書が見つかりません',
+    supplier: '仕入先',
+    status: 'ステータス',
+    createdDate: '作成日',
+    noNotes: 'なし',
+    statusPending: '保留中',
+    statusOrdered: '発注済み',
+    statusReceived: '入荷済み',
+    statusCancelled: 'キャンセル'
   },
 
   // Common
